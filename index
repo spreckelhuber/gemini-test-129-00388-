@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leitfaden: Effektive KI-Bild-Prompts</title>
+
+    <style>
+        /*--------------------------------------------------------------
+        1. CSS-Variablen & Grundeinstellungen
+        --------------------------------------------------------------*/
+        :root {
+            --brand: #00b5b4;
+            --brand-dark: #009a99;
+            --accent: #e6b400; /* Abgedunkeltes Gelb, wie gewünscht */
+            --accent-light-bg: rgba(249, 198, 6, 0.15);
+            --ink: #0b0f10;
+            --ink-light: #333;
+            --ink-grey: #555;
+            --bg: #ffffff;
+            --bg-soft: #f7f7f8;
+            --border-color: #e0e0e0;
+            --focus-ring: 2px solid var(--brand);
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --transition: all 0.2s ease-in-out;
+            --max-width: 1100px;
+            --header-height: 80px;
+        }
+
+        [data-theme="dark"] {
+            --brand: #00c7c6;
+            --brand-dark: #00b5b4;
+            --accent: #f9c606;
+            --accent-light-bg: rgba(249, 198, 6, 0.1);
+            --ink: #f0f0f0;
+            --ink-light: #d1d1d1;
+            --ink-grey: #aaa;
+            --bg: #121212;
+            --bg-soft: #1a1a1a;
+            --border-color: #333;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        /*--------------------------------------------------------------
+        2. CSS-Reset & Basis-Styling
+        --------------------------------------------------------------*/
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--ink);
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.2s, color 0.2s;
+            position: relative;
+        }
+
+        /* Subtiles geometrisches Pattern */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+            background-image: repeating-linear-gradient(
+                45deg,
+                var(--brand) 0,
+                var(--brand) 1px,
+                transparent 1px,
+                transparent 40px
+            );
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,0.2), transparent 80%);
+        }
+
+        [data-theme="dark"] body::before {
+             opacity: 0.05;
+        }
+
+
+        main {
+            display: block; /* Für IE */
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 0.75em;
+            color: var(--ink);
+        }
+
+        h1 { font-size: clamp(2.2rem, 5vw, 2.8rem); }
+        h2 { font-size: clamp(1.8rem, 4vw, 2.2rem); margin-top: 2em; }
+        h3 { font-size: clamp(1.3rem, 3vw, 1.5rem); }
+
+        p {
+            margin-bottom: 1.25em;
+            color: var(--ink-light);
+        }
+
+        a {
+            color: var(--brand);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        a:hover {
+            color: var(--brand-dark);
+            text-decoration: underline;
+        }
+
+        img, svg {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        ul, ol {
+            padding-left: 1.5em;
+            margin-bottom: 1.25em;
+        }
+
+        li {
+            margin-bottom: 0.5em;
+        }
+
+        pre, code, kbd {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+            font-size: 0.95em;
+            background-color: var(--bg-soft);
+            border-radius: var(--radius-sm);
+        }
+
+        pre {
+            padding: 1em;
+            margin-bottom: 1.25em;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+        
+        pre .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            padding: 0.25em 0.5em;
+            font-size: 0.8em;
+            opacity: 0.7;
+        }
+        pre:hover .copy-btn {
+            opacity: 1;
+        }
+
+        code {
+            padding: 0.2em 0.4em;
+        }
+
+        hr {
+            border: none;
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 3em 0;
+        }
+
+        /*--------------------------------------------------------------
+        3. Barrierefreiheit & Fokus
+        --------------------------------------------------------------*/
+        .skip-link {
+            position: absolute;
+            top: -100px;
+            left: 1rem;
+            background: var(--brand);
+            color: white;
+            padding: 0.75em 1.25em;
+            z-index: 9999;
+            transition: top 0.2s ease-out;
+            border-bottom-left-radius: var(--radius-md);
+            border-bottom-right-radius: var(--radius-md);
+            font-weight: 600;
+        }
+
+        .skip-link:focus {
+            top: 0;
+            outline: none;
+        }
+
+        /* Universeller Fokus-Ring */
+        :focus-visible {
+            outline: var(--focus-ring);
+            outline-offset: 2px;
+            box-shadow: none;
+        }
+        
+        button:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible,
+        select:focus-visible,
+        a:focus-visible {
+             border-radius: var(--radius-sm);
+        }
+
+        /*--------------------------------------------------------------
+        4. Layout & Hilfsklassen
+        --------------------------------------------------------------*/
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+        
+        section {
+            padding: 4rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        section:last-of-type {
+            border-bottom: none;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .grid-cols-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .grid-cols-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /*--------------------------------------------------------------
+        5. Komponenten (Buttons, Karten, etc.)
+        --------------------------------------------------------------*/
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 0.75em 1.5em;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            border: 2px solid transparent;
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: var(--transition);
+            line-height: 1.2;
+        }
+
+        .btn-primary {
+            background-color: var(--brand);
+            color: #fff;
+            border-color: var(--brand);
+        }
+        .btn-primary:hover {
+            background-color: var(--brand-dark);
+            border-color: var(--brand-dark);
+            color: #fff;
+            text-decoration: none;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+        .btn-primary:active {
+             transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-soft);
+            color: var(--ink);
+            border-color: var(--border-color);
+        }
+        .btn-secondary:hover {
+            background-color: var(--bg);
+            border-color: var(--ink-grey);
+            color: var(--ink);
+            text-decoration: none;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-small {
+            padding: 0.4em 0.8em;
+            font-size: 0.9rem;
+            border-radius: var(--radius-md);
+        }
+        
+        .copy-btn {
+            background-color: var(--bg);
+            color: var(--brand);
+            border: 1px solid var(--border-color);
+            padding: 0.3em 0.7em;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+        }
+        .copy-btn:hover {
+            background-color: var(--bg-soft);
+        }
+
+        /* Filter Chips */
+        .filter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+        .chip {
+            padding: 0.5em 1.2em;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid var(--border-color);
+            background: var(--bg);
+            color: var(--ink-grey);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .chip:hover {
+            border-color: var(--brand);
+            color: var(--brand);
+        }
+        .chip[aria-pressed="true"] {
+            background-color: var(--brand);
+            border-color: var(--brand);
+            color: #fff;
+        }
+        
+        /* Karten */
+        .card {
+            background: var(--bg);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+        }
+
+        /* Formularelemente */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        input[type="text"],
+        input[type="search"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.75em;
+            font-size: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            background: var(--bg);
+            color: var(--ink);
+            transition: var(--transition);
+        }
+        input[type="text"]:focus,
+        input[type="search"]:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 2px var(--brand, 0.2);
+            outline: none;
+        }
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .form-toggles {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        
+        /*--------------------------------------------------------------
+        6. Header & Navigation
+        --------------------------------------------------------------*/
+        .site-header {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            height: var(--header-height);
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        [data-theme="dark"] .site-header {
+            background: rgba(18, 18, 18, 0.8);
+        }
+
+        .site-header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100%;
+        }
+
+        .logo-title {
+            font-size: clamp(1.1rem, 3vw, 1.25rem);
+            font-weight: 600;
+            color: var(--ink);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .header-logo {
+            height: 40px;
+            width: auto;
+            margin-left: 1rem;
+        }
+        
+        [data-theme="dark"] .header-logo {
+            filter: invert(1) brightness(0.8);
+        }
+        
+        /* Navigationsmenü */
+        .main-nav {
+            display: flex;
+            gap: 1.5rem;
+        }
+        .main-nav a {
+            font-weight: 500;
+            color: var(--ink-grey);
+            text-decoration: none;
+            position: relative;
+        }
+        .main-nav a:hover,
+        .main-nav a[aria-current="page"] {
+            color: var(--brand);
+        }
+        .main-nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--brand);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.2s ease;
+        }
+        .main-nav a:hover::after,
+        .main-nav a[aria-current="page"]::after {
+            transform: scaleX(1);
+        }
+
+        /* Mobile Nav Toggle */
+        .mobile-nav-toggle {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            z-index: 1001;
+        }
+        .mobile-nav-toggle .icon-bar {
+            display: block;
+            width: 25px;
+            height: 3px;
+            background-color: var(--ink);
+            margin: 5px 0;
+            transition: var(--transition);
+        }
+
+        /* Dark Mode Toggle */
+        .dark-mode-toggle {
+            background: var(--bg-soft);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            cursor: pointer;
+            width: 50px;
+            height: 26px;
+            padding: 2px;
+            position: relative;
+        }
+        .toggle-handle {
+            display: block;
+            width: 20px;
+            height: 20px;
+            background: var(--brand);
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: var(--transition);
+        }
+        [data-theme="dark"] .toggle-handle {
+            left: 26px;
+            background: var(--accent);
+        }
+
+        /* Mobile Nav Styling */
+        @media (max-width: 900px) {
+            .header-controls {
+                gap: 0.5rem;
+            }
+            .main-nav {
+                position: fixed;
+                top: var(--header-height);
+                left: 0;
+                width: 100%;
+                height: calc(100vh - var(--header-height));
+                background: var(--bg);
+                flex-direction: column;
+                padding: 2rem;
+                gap: 2rem;
+                transform: translateX(100%);
+                transition: transform 0.3s ease-in-out;
+            }
+            
+            .main-nav a {
+                font-size: 1.5rem;
+            }
+
+            .nav-open .main-nav {
+                transform: translateX(0);
+            }
+
+            .mobile-nav-toggle {
+                display: block;
+            }
+            .nav-open .mobile-nav-toggle .icon-bar:nth-child(1) {
+                transform: rotate(45deg) translate(6px, 6px);
+            }
+            .nav-open .mobile-nav-toggle .icon-bar:nth-child(2) {
+                opacity: 0;
+            }
+            .nav-open .mobile-nav-toggle .icon-bar:nth-child(3) {
+                transform: rotate(-45deg) translate(6px, -6px);
+            }
+        }
+
+        /*--------------------------------------------------------------
+        7. Sektionen-Styling
+        --------------------------------------------------------------*/
+        
+        /* Intro / Hero */
+        #intro {
+            padding-top: 6rem;
+            padding-bottom: 6rem;
+            text-align: center;
+        }
+        #intro .container {
+            max-width: 800px;
+        }
+        #intro h1 {
+            color: var(--brand);
+            margin-bottom: 0.5em;
+        }
+        #intro p {
+            font-size: 1.25rem;
+            color: var(--ink-grey);
+            margin-bottom: 2em;
+        }
+        #intro .cta-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        /* Akkordeon (Grundlagen, Troubleshooting) */
+        .accordion-item {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            background: var(--bg);
+        }
+        .accordion-button {
+            width: 100%;
+            background: var(--bg-soft);
+            border: none;
+            padding: 1.25rem 1.5rem;
+            font-size: 1.15rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: var(--radius-md);
+        }
+        .accordion-button:hover {
+            color: var(--brand);
+        }
+        .accordion-button::after {
+            content: '+';
+            font-size: 1.5rem;
+            font-weight: 400;
+            transition: transform 0.2s;
+            color: var(--brand);
+        }
+        .accordion-button[aria-expanded="true"]::after {
+            content: '−';
+            transform: rotate(180deg);
+        }
+        .accordion-panel {
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Tabs (Stil, Perspektive, etc.) */
+        .tabs {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            background: var(--bg);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .tab-list {
+            display: flex;
+            flex-wrap: wrap;
+            background: var(--bg-soft);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .tab-button {
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--ink-grey);
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+        }
+        .tab-button:hover {
+            color: var(--brand);
+        }
+        .tab-button[aria-selected="true"] {
+            color: var(--brand);
+            border-bottom-color: var(--brand);
+        }
+        .tab-panel {
+            padding: 2rem;
+        }
+        .tab-panel[hidden] {
+            display: none;
+        }
+
+        /* Beispiel-Prompts */
+        #search-prompts {
+            max-width: 400px;
+            margin-bottom: 1rem;
+        }
+        .prompt-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .prompt-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .prompt-card h3 {
+            font-size: 1.15rem;
+            color: var(--brand);
+        }
+        .prompt-card .prompt-description {
+            font-size: 0.9rem;
+            color: var(--ink-grey);
+            margin-bottom: 1rem;
+        }
+        .prompt-card .prompt-text {
+            font-size: 0.95rem;
+            color: var(--ink);
+            background: var(--bg-soft);
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            flex-grow: 1;
+        }
+        .prompt-card .copy-btn {
+            margin-top: 1rem;
+            align-self: flex-end;
+        }
+
+        /* Prompt-Builder */
+        #builder {
+            background: var(--bg-soft);
+            border-bottom: 1px solid var(--border-color);
+            border-top: 1px solid var(--border-color);
+        }
+        .builder-layout {
+            display: grid;
+            gap: 2rem;
+        }
+        @media (min-width: 900px) {
+            .builder-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        #prompt-builder-form fieldset {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        #prompt-builder-form legend {
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 0 0.5rem;
+            color: var(--brand);
+        }
+        .builder-preview-sticky {
+            position: sticky;
+            top: 100px;
+        }
+        #prompt-preview {
+            height: 300px;
+            font-size: 0.9rem;
+            color: var(--ink);
+            background: var(--bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1em;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .builder-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        /* Checkliste & Glossar */
+        .checklist {
+            list-style: none;
+            padding-left: 0;
+        }
+        .checklist li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+        .checklist input[type="checkbox"] {
+            width: 1.5em;
+            height: 1.5em;
+            accent-color: var(--brand);
+        }
+        
+        /* Glossar (Modal) */
+        .glossar-begriff {
+            font-weight: 600;
+            color: var(--brand);
+            text-decoration: underline dashed;
+            cursor: pointer;
+        }
+        
+        .modal {
+            max-width: 600px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            background: var(--bg);
+            box-shadow: var(--shadow-lg);
+        }
+        .modal::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            font-weight: 300;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0;
+            color: var(--ink-grey);
+        }
+
+        /*--------------------------------------------------------------
+        8. Footer
+        --------------------------------------------------------------*/
+        .site-footer {
+            background: var(--bg-soft);
+            color: var(--ink-grey);
+            padding: 3rem 0;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+        }
+        .site-footer .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        .footer-logo {
+            height: 30px;
+            width: auto;
+        }
+        [data-theme="dark"] .footer-logo {
+            filter: invert(1) brightness(0.8);
+        }
+
+        /*--------------------------------------------------------------
+        9. Scroll-to-Top Button
+        --------------------------------------------------------------*/
+        .scroll-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 50;
+            background: var(--brand);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.2s, transform 0.2s;
+            visibility: hidden;
+        }
+        .scroll-to-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+        }
+    </style>
+</head>
+
+<body>
+    <a href="#main-content" class="skip-link">Zum Hauptinhalt springen</a>
+
+    <header class="site-header">
+        <div class="container">
+            <a href="#" class="logo-title" aria-label="Startseite">Leitfaden: KI-Bild-Prompts</a>
+            
+            <div class="header-controls">
+                <nav aria-label="Hauptnavigation">
+                    <ul class="main-nav" id="main-nav">
+                        <li><a href="#grundlagen">Grundlagen</a></li>
+                        <li><a href="#beispiele">Beispiele</a></li>
+                        <li><a href="#builder">Builder</a></li>
+                        <li><a href="#checkliste">Checkliste</a></li>
+                    </ul>
+                </nav>
+                
+                <button class="dark-mode-toggle" id="dark-mode-toggle" title="Dark-Mode umschalten" aria-label="Dark-Mode umschalten">
+                    <span class="toggle-handle"></span>
+                </button>
+
+                <a href="https://www.inlingua-osnabrueck.de/" target="_blank" rel="noopener noreferrer" aria-label="Inlingua Osnabrück Startseite">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 60' height='40'%3E%3Cpath fill-rule='evenodd' d='M30 50C16.19 50 5 38.81 5 25S16.19 0 30 0s25 11.19 25 25-11.19 25-25 25zM30 44c10.49 0 19-8.51 19-19S40.49 6 30 6 11 14.51 11 25s8.51 19 19 19z' fill='currentColor'/%3E%3Cpath d='M30 14c-1.66 0-3 1.34-3 3v16c0 1.66 1.34 3 3 3s3-1.34 3-3V17c0-1.66-1.34-3-3-3z' fill='currentColor'/%3E%3Ccircle cx='30' cy='8' r='4' fill='currentColor'/%3E%3Ctext x='65' y='38' font-family='sans-serif' font-size='34' font-weight='900' fill='currentColor' letter-spacing='-1'%3Einlingua%3C/text%3E%3Ctext x='212' y='22' font-family='sans-serif' font-size='10' font-weight='bold' fill='currentColor'%3E®%3C/text%3E%3Ctext x='145' y='55' font-family='sans-serif' font-size='18' font-weight='400' fill='currentColor'%3EOsnabrück%3C/text%3E%3C/svg%3E" alt="Inlingua Osnabrück Logo" class="header-logo">
+                </a>
+                
+                <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-controls="main-nav" aria-expanded="false">
+                    <span class="sr-only">Menü öffnen/schließen</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+
+        <section id="intro" aria-labelledby="intro-heading">
+            <div class="container">
+                <h1 id="intro-heading">Der ultimative Leitfaden für KI-Bild-Prompts</h1>
+                <p>
+                    Lernen Sie, wie Sie präzise Anweisungen (Prompts) formulieren, um genau die Bilder zu generieren, die Sie sich vorstellen. Für Einsteiger und Fortgeschrittene.
+                </p>
+                <div class="cta-buttons">
+                    <a href="#builder" class="btn btn-primary">Zum Prompt-Builder</a>
+                    <a href="#checkliste" class="btn btn-secondary">Zur Checkliste</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="grundlagen" aria-labelledby="grundlagen-heading">
+            <div class="container">
+                <h2 id="grundlagen-heading">Die Grundlagen</h2>
+                <p>Ein guter Prompt ist der Schlüssel. Hier sind die wichtigsten Bausteine.</p>
+                
+                <div class="accordion" id="grundlagen-accordion">
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button" type="button" aria-expanded="false" aria-controls="panel-1" id="accordion-btn-1">
+                                Der 3-Teile-Prompt (Motiv → Beschreibung → Stil)
+                            </button>
+                        </h3>
+                        <div id="panel-1" class="accordion-panel" role="region" aria-labelledby="accordion-btn-1" hidden>
+                            <p>Die effektivste Struktur für einen Prompt besteht oft aus drei Teilen:</p>
+                            <ol>
+                                <li><strong>Hauptmotiv:</strong> Was ist das zentrale Objekt oder die Person? (z.B. <code>eine Katze</code>)</li>
+                                <li><strong>Beschreibung:</strong> Was macht das Motiv? Wo ist es? Welche Details sind wichtig? (z.B. <code>die auf einem Stapel alter Bücher in einer Bibliothek schläft</code>)</li>
+                                <li><strong>Stil:</strong> Wie soll das Bild aussehen? (z.B. <code>Ölgemälde im Stil von Rembrandt, stimmungsvolles Licht</code>)</li>
+                            </ol>
+                            <p><strong>Kombiniert:</strong> "Eine Katze, die auf einem Stapel alter Bücher in einer Bibliothek schläft, Ölgemälde im Stil von Rembrandt, stimmungsvolles Licht."</p>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button" type="button" aria-expanded="false" aria-controls="panel-2" id="accordion-btn-2">
+                                Spezifität & Sprache
+                            </button>
+                        </h3>
+                        <div id="panel-2" class="accordion-panel" role="region" aria-labelledby="accordion-btn-2" hidden>
+                            <p>Je genauer Ihre Beschreibung, desto besser das Ergebnis. Vermeiden Sie vage Begriffe.</p>
+                            <ul>
+                                <li><strong>Schlecht:</strong> <code>Ein Auto auf einer Straße.</code></li>
+                                <li><strong>Besser:</strong> <code>Ein roter 1960er Mustang Cabrio fährt bei Sonnenuntergang eine leere Küstenstraße entlang.</code></li>
+                            </ul>
+                            <p>Die meisten KI-Modelle wurden primär mit englischen Texten trainiert. Prompts auf **Englisch** führen oft zu präziseren Ergebnissen. Unser Prompt-Builder bietet eine (einfache) Hilfestellung.</p>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h3 class="accordion-header">
+                            <button class="accordion-button" type="button" aria-expanded="false" aria-controls="panel-3" id="accordion-btn-3">
+                                Medium, Genre & Stimmung (Mood)
+                            </button>
+                        </h3>
+                        <div id="panel-3" class="accordion-panel" role="region" aria-labelledby="accordion-btn-3" hidden>
+                            <p>Sagen Sie der KI, welche "Art" von Bild Sie möchten.</p>
+                            <ul>
+                                <li><strong>Medium:</strong> Fotografie, Ölgemälde, Aquarell, 3D-Render, Vektor-Illustration, Skizze, Pixel-Art.</li>
+                                <li><strong>Genre:</strong> Portrait, Landschaft, Stillleben, Abstrakt, Science-Fiction, Fantasy, Horror.</li>
+                                <li><strong>Stimmung (Mood):</strong> Fröhlich, düster, melancholisch, episch, ruhig, energiegeladen, futuristisch.</li>
+                            </ul>
+                            <p><strong>Beispiel:</strong> <code>... Science-Fiction, düstere, melancholische Stimmung.</code></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="details" aria-labelledby="details-heading">
+            <div class="container">
+                <h2 id="details-heading">Details verfeinern (mit Beispielen)</h2>
+                <p>Die folgenden Elemente haben einen riesigen Einfluss auf das Endergebnis.</p>
+                
+                <div class="tabs" id="details-tabs">
+                    <div class="tab-list" role="tablist" aria-label="Detail-Kategorien">
+                        <button class="tab-button" role="tab" aria-selected="true" aria-controls="tab-panel-stil" id="tab-stil">Stil</button>
+                        <button class="tab-button" role="tab" aria-selected="false" aria-controls="tab-panel-perspektive" id="tab-perspektive">Perspektive</button>
+                        <button class="tab-button" role="tab" aria-selected="false" aria-controls="tab-panel-licht" id="tab-licht">Licht & Farbe</button>
+                        <button class="tab-button" role="tab" aria-selected="false" aria-controls="tab-panel-komposition" id="tab-komposition">Komposition</button>
+                        <button class="tab-button" role="tab" aria-selected="false" aria-controls="tab-panel-format" id="tab-format">Qualität & Format</button>
+                    </div>
+                    
+                    <div class="tab-panels">
+                        <div class="tab-panel" role="tabpanel" id="tab-panel-stil" aria-labelledby="tab-stil">
+                            <h3>Stil</h3>
+                            <p>Definieren Sie die Ästhetik. Sie können Künstler, Epochen oder Techniken nennen.</p>
+                            <pre><button class="copy-btn" data-copy-text="im Stil von Vincent van Gogh" title="Kopieren">Kopieren</button><code>im Stil von Vincent van Gogh</code></pre>
+                            <pre><button class="copy-btn" data-copy-text="minimalistische Vektorgrafik" title="Kopieren">Kopieren</button><code>minimalistische Vektorgrafik</code></pre>
+                            <pre><button class="copy-btn" data-copy-text="Art-Deco-Architektur" title="Kopieren">Kopieren</button><code>Art-Deco-Architektur</code></pre>
+                            <pre><button class="copy-btn" data-copy-text="Cyberpunk, Neon-Look" title="Kopieren">Kopieren</button><code>Cyberpunk, Neon-Look</code></pre>
+                        </div>
+                        <div class="tab-panel" role="tabpanel" id="tab-panel-perspektive" aria-labelledby="tab-perspektive" hidden>
+                            <h3>Perspektive & Kamera</h3>
+                            <p>Wo befindet sich die "Kamera"?</p>
+                            <pre><button class="copy-btn" data-copy-text="Nahaufnahme (Close-up)" title="Kopieren">Kopieren</button><code>Nahaufnahme (Close-up)</code></pre>
+                            <pre><button class="copy-btn" data-copy-text="Froschperspektive (Low-angle shot)" title="Kopieren">Kopieren</button><code>Froschperspektive (Low-angle shot)</code></pre>
+                            <pre><button class="copy-btn" data-copy-text="Totale (Wide-angle shot), Drohnenaufnahme" title="Kopieren">Kopieren</button><code>Totale (Wide-angle shot), Drohnenaufnahme</code></pre>
+                            <pre><button class="copy-btn" data-copy-text="Bokeh-Hintergrund, Tiefenschärfe" title="Kopieren">Kopieren</button><code>Bokeh-Hintergrund, Tiefenschärfe</code></pre>
+                        </div>
+                        <div class="tab-panel" role="tabpanel" id="tab-panel-licht" aria-labelledby="tab-licht" hidden>
+                            <h3>Licht & Farbe</h3>
+                            <p>Licht ist entscheidend für die Stimmung.</p>
+                            <pre><button class="copy-btn" data-copy-text="Goldene Stunde (Golden hour), Sonnenuntergang" title="Kopieren">Kopieren</button><code>Goldene Stunde (Golden hour), Sonnenuntergang</code></pre>
+                            <pre><button class="copy-btn" data-copy-text="Weiches Streulicht (Soft diffused lighting)" title="Kopieren">Kopieren</button><code>Weiches Streulicht (Soft diffused lighting)</code></pre>
+                            <pre><button class="copy-btn" data-copy-text="Dramatisches Gegenlicht (Cinematic backlight)" title="Kopieren">Kopieren</button><code>Dramatisches Gegenlicht (Cinematic backlight)</code></pre>
+                            <pre><button class="copy-btn" data-copy-text="Monochromatische Farbpalette, Türkis und Gold" title="Kopieren">Kopieren</button><code>Monochromatische Farbpalette, Türkis und Gold</code></pre>
+                        </div>
+                        <div class="tab-panel" role="tabpanel" id="tab-panel-komposition" aria-labelledby="tab-komposition" hidden>
+                            <h3>Komposition</h3>
+                            <p>Wie sind die Elemente im Bild angeordnet?</p>
+                            <pre><button class="copy-btn" data-copy-text="Zentrierte Komposition" title="Kopieren">Kopieren</button><code>Zentrierte Komposition</code></pre>
+                            <pre><button class="copy-btn" data-copy-text="Drittel-Regel (Rule of thirds)" title="Kopieren">Kopieren</button><code>Drittel-Regel (Rule of thirds)</code></pre>
+                            <pre><button class="copy-btn" data-copy-text="Viel Negativraum (Lots of negative space)" title="Kopieren">Kopieren</button><code>Viel Negativraum (Lots of negative space)</code></pre>
+                        </div>
+                        <div class="tab-panel" role="tabpanel" id="tab-panel-format" aria-labelledby="tab-format" hidden>
+                            <h3>Qualität & Format</h3>
+                            <p>Technische Anweisungen für das Endprodukt.</p>
+                            <pre><button class="copy-btn" data-copy-text="Hochdetailliert (highly detailed), 8K, UHD" title="Kopieren">Kopieren</button><code>Hochdetailliert (highly detailed), 8K, UHD</code></pre>
+                            <pre><button class="copy-btn" data-copy-text="Fotorealistisch, ultrascharf" title="Kopieren">Kopieren</button><code>Fotorealistisch, ultrascharf</code></pre>
+                            <pre><button class="copy-btn" data-copy-text="Seitenverhältnis 16:9 (Breitbild)" title="Kopieren">Kopieren</button><code>Seitenverhältnis 16:9 (Breitbild)</code></pre>
+                            <pre><button class="copy-btn" data-copy-text="Seitenverhältnis 1:1 (Quadratisch)" title="Kopieren">Kopieren</button><code>Seitenverhältnis 1:1 (Quadratisch)</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="beispiele" aria-labelledby="beispiele-heading">
+            <div class="container">
+                <h2 id="beispiele-heading">Beispiel-Prompts (zum Kopieren)</h2>
+                
+                <div class="form-group">
+                    <label for="search-prompts">Suche in Beispielen:</label>
+                    <input type="search" id="search-prompts" placeholder="z.B. 'Foto' oder 'Katze'...">
+                </div>
+
+                <div class="filter-chips" id="filter-chips" role="group" aria-label="Beispiele filtern">
+                    <button class="chip" data-filter="all" role="button" aria-pressed="true">Alle</button>
+                    <button class="chip" data-filter="foto" role="button" aria-pressed="false">Fotorealismus</button>
+                    <button class="chip" data-filter="illus" role="button" aria-pressed="false">Illustration/Cartoon</button>
+                    <button class="chip" data-filter="vektor" role="button" aria-pressed="false">Vektor/Logo</button>
+                    <button class="chip" data-filter="3d" role="button" aria-pressed="false">3D/Isometrie</button>
+                    <button class="chip" data-filter="info" role="button" aria-pressed="false">Infografik/Poster</button>
+                </div>
+
+                <div class="prompt-grid" id="prompt-grid">
+                    <article class="card prompt-card" data-category="foto">
+                        <h3>Kapitänin Portrait</h3>
+                        <p class="prompt-description">Fotorealismus, Licht, Detail</p>
+                        <p class="prompt-text" id="prompt-1">Fotorealistisches Portrait einer älteren Kapitänin im goldenen Abendlicht, Nahaufnahme, salzige Haare, wettergegerbte Haut, Bokeh-Hintergrund, natürliche Farben, hochdetailliert.</p>
+                        <button class="btn btn-small copy-btn" data-copy-target="#prompt-1">Kopieren</button>
+                    </article>
+                    <article class="card prompt-card" data-category="foto">
+                        <h3>Makrofoto Uhrwerk</h3>
+                        <p class="prompt-description">Fotorealismus, Makro, Kontrast</p>
+                        <p class="prompt-text" id="prompt-2">Makrofoto einer Uhr mit geöffnetem Uhrwerk, ultrascharfe Details, weiches Streulicht, schwarzer Hintergrund, hoher Kontrast.</p>
+                        <button class="btn btn-small copy-btn" data-copy-target="#prompt-2">Kopieren</button>
+                    </article>
+                    <article class="card prompt-card" data-category="foto">
+                        <h3>Architekturfoto Glas</h3>
+                        <p class="prompt-description">Fotorealismus, Perspektive, Futurismus</p>
+                        <p class="prompt-text" id="prompt-3">Architekturfoto eines Glasgebäudes in Froschperspektive, reflektierter Himmel, futuristischer Look, klare Linien.</p>
+                        <button class="btn btn-small copy-btn" data-copy-target="#prompt-3">Kopieren</button>
+                    </article>
+                    <article class="card prompt-card" data-category="illus">
+                        <h3>Cartoon Astronautin</h3>
+                        <p class="prompt-description">Illustration, Kinderbuch, Simpel</p>
+                        <p class="prompt-text" id="prompt-4">Cartoon-Illustration: Astronautin mit Pflanze auf dem Mond, freundliche Farben, simple Shapes, Kinderbuch-Stil.</p>
+                        <button class="btn btn-small copy-btn" data-copy-target="#prompt-4">Kopieren</button>
+                    </article>
+                    <article class="card prompt-card" data-category="illus">
+                        <h3>Anime-Szene Stadt</h3>
+                        <p class="prompt-description">Anime, Stimmung, Neon</p>
+                        <p class="prompt-text" id="prompt-5">Anime-Szene: Stadt bei Nacht im Regen, Neonlichter, Reflexionen, melancholische Stimmung.</p>
+                        <button class="btn btn-small copy-btn" data-copy-target="#prompt-5">Kopieren</button>
+                    </article>
+                    <article class="card prompt-card" data-category="vektor">
+                        <h3>Vektorgrafik Globus</h3>
+                        <p class="prompt-description">Vektor, Minimalistisch, Branding</p>
+                        <p class="prompt-text" id="prompt-6">Flache Vektorgrafik eines stilisierten Globus mit Netzwerklinien, minimalistisch, Türkis #00b5b4 + Weiß, viel Negativraum.</p>
+                        <button class="btn btn-small copy-btn" data-copy-target="#prompt-6">Kopieren</button>
+                    </article>
+                    <article class="card prompt-card" data-category="vektor">
+                        <h3>Icon-Set</h3>
+                        <p class="prompt-description">Vektor, UI/UX, Konsistent</p>
+                        <p class="prompt-text" id="prompt-7">Icon-Set (10 Symbole) im einheitlichen linienbasierten Stil (gleiche Strichstärke).</p>
+                        <button class="btn btn-small copy-btn" data-copy-target="#prompt-7">Kopieren</button>
+                    </article>
+                    <article class="card prompt-card" data-category="3d">
+                        <h3>3D-Render Sportwagen</h3>
+                        <p class="prompt-description">3D, CGI, Studio-Look</p>
+                        <p class="prompt-text" id="prompt-8">3D-Render eines futuristischen Sportwagens im White-Studio, weiche Top-Light-Beleuchtung, realistische Reflexionen.</p>
+                        <button class="btn btn-small copy-btn" data-copy-target="#prompt-8">Kopieren</button>
+                    </article>
+                    <article class="card prompt-card" data-category="3d">
+                        <h3>Isometrische Stadt</h3>
+                        <p class="prompt-description">3D, Isometrie, Pastell</p>
+                        <p class="prompt-text" id="prompt-9">Isometrische Stadt in Pastelltönen, feine Schatten, Bäume und kleine Geschäfte.</p>
+                        <button class="btn btn-small copy-btn" data-copy-target="#prompt-9">Kopieren</button>
+                    </article>
+                    <article class="card prompt-card" data-category="info">
+                        <h3>Infografik Prompt-Ablauf</h3>
+                        <p class="prompt-description">Infografik, Schema, Klar</p>
+                        <p class="prompt-text" id="prompt-10">Infografik zum Prompt-Ablauf: 3-Phasen-Schema ‚Subject → Description → Style/Aesthetic‘, Leitfarbe #00b5b4, klare Nummerierung.</p>
+                        <button class="btn btn-small copy-btn" data-copy-target="#prompt-10">Kopieren</button>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="builder" aria-labelledby="builder-heading">
+            <div class="container">
+                <h2 id="builder-heading">Interaktiver Prompt-Builder</h2>
+                <p>Stellen Sie sich Ihren perfekten Prompt Schritt für Schritt zusammen.</p>
+                
+                <div class="builder-layout">
+                    <form id="prompt-builder-form" aria-labelledby="builder-heading">
+                        <div class="form-group">
+                            <label for="pb-motiv">Hauptmotiv (Pflicht)</label>
+                            <textarea id="pb-motiv" name="motiv" placeholder="z.B. 'Eine Eule', 'Ein gläserner Wolkenkratzer'" required></textarea>
+                        </div>
+                        
+                        <fieldset>
+                            <legend>Details & Umgebung</legend>
+                            <div class="form-group">
+                                <label for="pb-umgebung">Umgebung / Handlung</label>
+                                <input type="text" id="pb-umgebung" name="umgebung" placeholder="z.B. 'sitzt auf einem Ast', 'im Mondlicht'">
+                            </div>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Stil & Ästhetik</legend>
+                            <div class="form-group">
+                                <label for="pb-stil">Stil / Medium</label>
+                                <input type="text" id="pb-stil" name="stil" placeholder="z.B. 'Ölgemälde', 'Cyberpunk', 'Vektorgrafik'">
+                            </div>
+                            <div class="form-group">
+                                <label for="pb-perspektive">Perspektive / Kamera</label>
+                                <input type="text" id="pb-perspektive" name="perspektive" placeholder="z.B. 'Nahaufnahme', 'Froschperspektive'">
+                            </div>
+                            <div class="form-group">
+                                <label for="pb-licht">Licht / Tageszeit</label>
+                                <input type="text" id="pb-licht" name="licht" placeholder="z.B. 'Goldene Stunde', 'Neonlichter'">
+                            </div>
+                            <div class="form-group">
+                                <label for="pb-farben">Farbpalette</label>
+                                <input type="text" id="pb-farben" name="farben" placeholder="z.B. 'Monochromatisch blau', 'Pastelltöne'">
+                            </div>
+                        </fieldset>
+                        
+                        <fieldset>
+                            <legend>Feinschliff & Negativ</legend>
+                            <div class="form-group">
+                                <label for="pb-qualitaet">Detailgrad / Qualität</label>
+                                <input type="text" id="pb-qualitaet" name="qualitaet" placeholder="z.B. 'hochdetailliert', '8K', 'fotorealistisch'">
+                            </div>
+                             <div class="form-group">
+                                <label for="pb-format">Seitenverhältnis</label>
+                                <input type="text" id="pb-format" name="format" placeholder="z.B. '16:9', '1:1', 'quadratisch'">
+                            </div>
+                            <div class="form-group">
+                                <label for="pb-negativ">Negativ-Prompt</label>
+                                <input type="text" id="pb-negativ" name="negativ" placeholder="z.B. 'Hände', 'Text', 'unscharf'">
+                            </div>
+                        </fieldset>
+                        
+                        <fieldset>
+                             <legend>Optionale Toggles</legend>
+                             <div class="form-toggles">
+                                 <label class="toggle-switch">
+                                     <input type="checkbox" id="pb-toggle-text">
+                                     Text im Bild vermeiden (fügt 'ohne Text' hinzu)
+                                 </label>
+                                 <label class="toggle-switch">
+                                     <input type="checkbox" id="pb-toggle-minimal">
+                                     Minimalistische Komposition (fügt 'minimalistisch' hinzu)
+                                 </label>
+                                 <p style="font-size: 0.9em; color: var(--ink-grey); margin-top: 1rem;">
+                                    <strong>Hinweis:</strong> Für beste Ergebnisse den finalen Prompt manuell ins Englische übersetzen.
+                                 </p>
+                             </div>
+                        </fieldset>
+
+                    </form>
+                    
+                    <div class="builder-preview-sticky">
+                        <h3>Live-Vorschau des Prompts</h3>
+                        <pre id="prompt-preview" aria-live="polite" aria-atomic="true">Ihr Prompt erscheint hier...</pre>
+                        <div class="builder-actions">
+                            <button id="copy-prompt-btn" class="btn btn-primary">Prompt kopieren</button>
+                            <button type="reset" form="prompt-builder-form" class="btn btn-secondary">Zurücksetzen</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="workflow" aria-labelledby="workflow-heading">
+            <div class="container">
+                <h2 id="workflow-heading">Praxis-Workflow & Troubleshooting</h2>
+                
+                <div class="grid grid-cols-2">
+                    <div>
+                        <h3>5-Schritte-Workflow</h3>
+                        <p>Effizient zum perfekten Bild:</p>
+                        <ol>
+                            <li><strong>Start (Simpel):</strong> Beginnen Sie mit einem einfachen Prompt (Motiv + Stil).</li>
+                            <li><strong>Generieren:</strong> Erstellen Sie 4-6 Varianten (Batch).</li>
+                            <li><strong>Auswählen:</strong> Wählen Sie das beste Bild als Basis.</li>
+                            <li><strong>Iterieren (1 Aspekt):</strong> Ändern Sie **nur einen** Aspekt (z.B. Licht, Perspektive) und generieren Sie erneut.</li>
+                            <li><strong>Verfeinern:</strong> Fügen Sie Details oder Negativ-Prompts hinzu, bis Sie zufrieden sind.</li>
+                        </ol>
+                    </div>
+                    <div>
+                        <h3>Häufige Probleme & Lösungen</h3>
+                        <div class="accordion" id="trouble-accordion">
+                            <div class="accordion-item">
+                                <h3 class="accordion-header">
+                                    <button class="accordion-button" type="button" aria-expanded="false" aria-controls="panel-p1" id="accordion-btn-p1">
+                                        Hände oder Gesichter sind deformiert
+                                    </button>
+                                </h3>
+                                <div id="panel-p1" class="accordion-panel" role="region" aria-labelledby="accordion-btn-p1" hidden>
+                                    <p>Das häufigste Problem. KIs kämpfen mit Anatomie.</p>
+                                    <p><strong>Lösung:</strong> Fügen Sie einen **Negativ-Prompt** hinzu.</p>
+                                    <pre><code>--no deformierte Hände, extra Finger, schlechte Anatomie</code></pre>
+                                    <p>(Die genaue Syntax, z.B. <code>--no</code>, hängt von Ihrer KI ab. Manchmal reicht auch: <code>ohne deformierte Hände</code> im Negativ-Feld.)</p>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h3 class="accordion-header">
+                                    <button class="accordion-button" type="button" aria-expanded="false" aria-controls="panel-p2" id="accordion-btn-p2">
+                                        Das Bild ist überladen / chaotisch
+                                    </button>
+                                </h3>
+                                <div id="panel-p2" class="accordion-panel" role="region" aria-labelledby="accordion-btn-p2" hidden>
+                                    <p>Die KI versucht, zu viele Details auf einmal umzusetzen.</p>
+                                    <p><strong>Lösung:</strong> Vereinfachen Sie den Prompt. Betonen Sie Komposition.</p>
+                                    <pre><code>... minimalistisch, viel Negativraum, zentriertes Motiv</code></pre>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h3 class="accordion-header">
+                                    <button class="accordion-button" type="button" aria-expanded="false" aria-controls="panel-p3" id="accordion-btn-p3">
+                                        Die KI ignoriert einen Teil meines Prompts
+                                    </button>
+                                </h3>
+                                <div id="panel-p3" class="accordion-panel" role="region" aria-labelledby="accordion-btn-p3" hidden>
+                                    <p>Manche Wörter werden stärker gewichtet als andere.</p>
+                                    <p><strong>Lösung:</strong> Setzen Sie den ignorierten Teil nach vorne oder betonen Sie ihn (Syntax variiert, z.B. <code>(roter Hut:1.5)</code> bei Stable Diffusion).</p>
+                                    <p><strong>Einfacher:</strong> Formulieren Sie um. Statt <code>Mann mit Hut</code> → <code>Ein Mann, der einen roten Hut trägt</code>.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="recht" aria-labelledby="recht-heading">
+            <div class="container" style="max-width: 800px;">
+                <h2 id="recht-heading">Wichtige Hinweise: Datenschutz & Urheberrecht</h2>
+                <p class="disclaimer" style="background: var(--accent-light-bg); padding: 1em; border-radius: var(--radius-md); border: 1px solid var(--accent);">
+                    <strong>Disclaimer:</strong> Dies ist keine Rechtsberatung. Die Nutzung von KI-Bildgeneratoren erfolgt auf eigenes Risiko. Informieren Sie sich stets über die Nutzungsbedingungen des jeweiligen Anbieters.
+                </p>
+                
+                <ul>
+                    <li><strong>Personenbezug & Einwilligung:</strong> Generieren Sie keine Bilder von Privatpersonen ohne deren ausdrückliche Einwilligung. Das Recht am eigenen Bild gilt auch hier.</li>
+                    <li><strong>Keine sensiblen Daten:</strong> Laden Sie keine Fotos (als Basis für Prompts) hoch, die sensible Informationen, Geschäftsgeheimnisse oder private Details enthalten.</li>
+                    <li><strong>Logs & Speicherung:</strong> Gehen Sie davon aus, dass der KI-Anbieter (z.B. OpenAI, Midjourney) Ihre Prompts und die generierten Bilder zur Verbesserung des Dienstes speichert und analysiert.</li>
+                    <li><strong>Lizenzen & Marken:</strong> Seien Sie vorsichtig bei der Generierung von Logos, Markenzeichen oder Bildern im Stil lebender Künstler. Die kommerzielle Nutzung solcher Bilder kann Urheber- oder Markenrechte verletzen.</li>
+                    <li><strong>Bias & Ethik:</strong> KI-Modelle können Vorurteile (Bias) aus ihren Trainingsdaten reproduzieren. Seien Sie sich dessen bewusst und hinterfragen Sie die Ergebnisse kritisch.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="checkliste" aria-labelledby="checkliste-heading">
+            <div class="container">
+                <h2 id="checkliste-heading">Checkliste & Glossar</h2>
+                
+                <div class="grid grid-cols-2">
+                    <div>
+                        <h3>Prompt-Checkliste</h3>
+                        <p>Gehen Sie diese Punkte vor dem Generieren durch.</p>
+                        <ul class="checklist" id="prompt-checklist">
+                            <li>
+                                <input type="checkbox" id="check-1">
+                                <label for="check-1">Klares Hauptmotiv definiert?</label>
+                            </li>
+                            <li>
+                                <input type="checkbox" id="check-2">
+                                <label for="check-2">Wichtige Details (Ort, Handlung) beschrieben?</label>
+                            </li>
+                            <li>
+                                <input type="checkbox" id="check-3">
+                                <label for="check-3">Stil/Medium (Foto, Gemälde, 3D) festgelegt?</label>
+                            </li>
+                            <li>
+                                <input type="checkbox" id="check-4">
+                                <label for="check-4">Licht & Stimmung bedacht?</label>
+                            </li>
+                            <li>
+                                <input type="checkbox" id="check-5">
+                                <label for="check-5">Perspektive oder Komposition angegeben?</label>
+                            </li>
+                            <li>
+                                <input type="checkbox" id="check-6">
+                                <label for="check-6">Seitenverhältnis definiert?</label>
+                            </li>
+                            <li>
+                                <input type="checkbox" id="check-7">
+                                <label for="check-7">(Optional) Negativ-Prompt genutzt?</label>
+                            </li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Glossar</h3>
+                        <p>Wichtige Begriffe einfach erklärt.</p>
+                        <p>
+                            <button class="glossar-begriff" data-modal-title="Prompt" data-modal-content="Ein 'Prompt' ist die Texteingabe oder Anweisung, die Sie einer KI geben, um eine Aktion auszuführen (z.B. ein Bild zu generieren).">
+                                Prompt
+                            </button>
+                        </p>
+                        <p>
+                            <button class="glossar-begriff" data-modal-title="Negativ-Prompt" data-modal-content="Ein 'Negativ-Prompt' ist eine zusätzliche Anweisung, die der KI sagt, was sie NICHT in das Bild aufnehmen soll. Beispiel: 'ohne Text', 'keine Menschen', 'unscharf'.">
+                                Negativ-Prompt
+                            </button>
+                        </p>
+                         <p>
+                            <button class="glossar-begriff" data-modal-title="Seitenverhältnis (Aspect Ratio)" data-modal-content="Definiert die Proportionen des Bildes. 1:1 ist quadratisch. 16:9 ist Breitbild (wie ein Fernseher). 9:16 ist Hochformat (wie ein Smartphone-Video).">
+                                Seitenverhältnis (Aspect Ratio)
+                            </button>
+                        </p>
+                        <p>
+                            <button class="glossar-begriff" data-modal-title="Bokeh" data-modal-content="Ein Begriff aus der Fotografie. Er beschreibt die ästhetische Qualität der Unschärfe im Hintergrund eines Bildes, oft als weiche, verschwommene Lichtpunkte. Wird durch eine geringe Tiefenschärfe erreicht.">
+                                Bokeh
+                            </button>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="ressourcen" aria-labelledby="ressourcen-heading">
+            <div class="container">
+                <h2 id="ressourcen-heading">Weitere Ressourcen & Tools</h2>
+                <p>Hier finden Sie (Platzhalter-)Links zu nützlichen Werkzeugen und weiterführenden Informationen.</p>
+                <ul>
+                    <li><a href="#" target="_blank" rel="noopener">Midjourney (Offizielle Seite)</a></li>
+                    <li><a href="#" target="_blank" rel="noopener">DALL-E 3 (via OpenAI / ChatGPT)</a></li>
+                    <li><a href="#" target="_blank" rel="noopener">Stable Diffusion (Open Source)</a></li>
+                    <li><a href="#" target="_blank" rel="noopener">Prompt-Inspirations-Bibliothek (z.B. Lexica.art)</a></li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <a href="https://www.inlingua-osnabrueck.de/" target="_blank" rel="noopener noreferrer">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 60' height='30'%3E%3Cpath fill-rule='evenodd' d='M30 50C16.19 50 5 38.81 5 25S16.19 0 30 0s25 11.19 25 25-11.19 25-25 25zM30 44c10.49 0 19-8.51 19-19S40.49 6 30 6 11 14.51 11 25s8.51 19 19 19z' fill='currentColor'/%3E%3Cpath d='M30 14c-1.66 0-3 1.34-3 3v16c0 1.66 1.34 3 3 3s3-1.34 3-3V17c0-1.66-1.34-3-3-3z' fill='currentColor'/%3E%3Ccircle cx='30' cy='8' r='4' fill='currentColor'/%3E%3Ctext x='65' y='38' font-family='sans-serif' font-size='34' font-weight='900' fill='currentColor' letter-spacing='-1'%3Einlingua%3C/text%3E%3Ctext x='212' y='22' font-family='sans-serif' font-size='10' font-weight='bold' fill='currentColor'%3E®%3C/text%3E%3Ctext x='145' y='55' font-family='sans-serif' font-size='18' font-weight='400' fill='currentColor'%3EOsnabrück%3C/text%3E%3C/svg%3E" alt="Inlingua Osnabrück Logo" class="footer-logo">
+            </a>
+            <p>Dieser Leitfaden ist ein Service von inlingua Osnabrück. Kontaktieren Sie uns für Sprachtrainings und digitale Kompetenzen.</p>
+            <p>&copy; <script>document.write(new Date().getFullYear())</script> inlingua Osnabrück. Alle Rechte vorbehalten.</p>
+        </div>
+    </footer>
+
+    <dialog id="glossar-modal" class="modal">
+        <div class="modal-header">
+            <h3 id="modal-title">Glossar-Eintrag</h3>
+            <button class="modal-close" id="modal-close" aria-label="Schließen">&times;</button>
+        </div>
+        <div id="modal-content">
+            <p>Inhalt wird geladen...</p>
+        </div>
+    </dialog>
+    
+    <button class="scroll-to-top" id="scroll-to-top" title="Nach oben scrollen" aria-label="Nach oben scrollen">
+        &uarr;
+    </button>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // Strikten Modus verwenden
+            "use strict";
+
+            /*--------------------------------------------------------------
+            Helferfunktion: Debounce
+            --------------------------------------------------------------*/
+            function debounce(func, wait) {
+                let timeout;
+                return function(...args) {
+                    const context = this;
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() => func.apply(context, args), wait);
+                };
+            }
+
+            /*--------------------------------------------------------------
+            Dark Mode Toggle
+            --------------------------------------------------------------*/
+            (function setupDarkMode() {
+                const toggleBtn = document.getElementById("dark-mode-toggle");
+                const storageKey = "theme";
+                const osPreference = window.matchMedia("(prefers-color-scheme: dark)");
+
+                const getTheme = () => {
+                    return localStorage.getItem(storageKey) ?? (osPreference.matches ? "dark" : "light");
+                };
+
+                const setTheme = (theme) => {
+                    document.documentElement.setAttribute("data-theme", theme);
+                    localStorage.setItem(storageKey, theme);
+                };
+
+                const currentTheme = getTheme();
+                setTheme(currentTheme);
+
+                if (toggleBtn) {
+                    toggleBtn.addEventListener("click", () => {
+                        const newTheme = getTheme() === "light" ? "dark" : "light";
+                        setTheme(newTheme);
+                    });
+                }
+                
+                osPreference.addEventListener("change", (e) => {
+                    // Nur aktualisieren, wenn der Benutzer keine manuelle Wahl getroffen hat
+                    if (!localStorage.getItem(storageKey)) {
+                        setTheme(e.matches ? "dark" : "light");
+                    }
+                });
+            })();
+
+            /*--------------------------------------------------------------
+            Mobile Navigation
+            --------------------------------------------------------------*/
+            (function setupMobileNav() {
+                const toggleBtn = document.getElementById("mobile-nav-toggle");
+                const header = document.querySelector(".site-header");
+                const nav = document.getElementById("main-nav");
+
+                if (toggleBtn && header && nav) {
+                    toggleBtn.addEventListener("click", () => {
+                        const isExpanded = toggleBtn.getAttribute("aria-expanded") === "true";
+                        toggleBtn.setAttribute("aria-expanded", !isExpanded);
+                        header.classList.toggle("nav-open");
+                    });
+                    
+                    // Schließen, wenn auf einen Link geklickt wird
+                    nav.addEventListener('click', (e) => {
+                        if (e.target.tagName === 'A') {
+                            toggleBtn.setAttribute("aria-expanded", "false");
+                            header.classList.remove("nav-open");
+                        }
+                    });
+                }
+            })();
+
+            /*--------------------------------------------------------------
+            Scroll-to-Top Button
+            --------------------------------------------------------------*/
+            (function setupScrollToTop() {
+                const btn = document.getElementById("scroll-to-top");
+                if (btn) {
+                    window.addEventListener("scroll", () => {
+                        if (window.scrollY > 300) {
+                            btn.classList.add("visible");
+                        } else {
+                            btn.classList.remove("visible");
+                        }
+                    }, { passive: true });
+
+                    btn.addEventListener("click", () => {
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                    });
+                }
+            })();
+
+            /*--------------------------------------------------------------
+            Copy-to-Clipboard
+            --------------------------------------------------------------*/
+            (function setupCopyToClipboard() {
+                document.body.addEventListener('click', async (e) => {
+                    if (e.target.classList.contains('copy-btn')) {
+                        const btn = e.target;
+                        let textToCopy = btn.dataset.copyText;
+
+                        if (!textToCopy) {
+                            const targetSelector = btn.dataset.copyTarget;
+                            const targetElement = document.querySelector(targetSelector);
+                            if (targetElement) {
+                                textToCopy = targetElement.textContent;
+                            }
+                        }
+                        
+                        if (textToCopy) {
+                            try {
+                                await navigator.clipboard.writeText(textToCopy);
+                                const originalText = btn.textContent;
+                                btn.textContent = "Kopiert!";
+                                btn.disabled = true;
+                                setTimeout(() => {
+                                    btn.textContent = originalText;
+                                    btn.disabled = false;
+                                }, 2000);
+                            } catch (err) {
+                                console.error("Kopieren fehlgeschlagen: ", err);
+                                btn.textContent = "Fehler";
+                                setTimeout(() => {
+                                    btn.textContent = "Kopieren";
+                                }, 2000);
+                            }
+                        }
+                    }
+                });
+            })();
+
+            /*--------------------------------------------------------------
+            Akkordeon (mit Tastaturnavigation)
+            --------------------------------------------------------------*/
+            (function setupAccordions() {
+                document.querySelectorAll('.accordion').forEach(accordion => {
+                    const buttons = Array.from(accordion.querySelectorAll('.accordion-button'));
+                    
+                    buttons.forEach((button, index) => {
+                        button.addEventListener('click', () => {
+                            const isExpanded = button.getAttribute('aria-expanded') === 'true';
+                            const panel = document.getElementById(button.getAttribute('aria-controls'));
+                            
+                            button.setAttribute('aria-expanded', !isExpanded);
+                            panel.toggleAttribute('hidden');
+                        });
+
+                        button.addEventListener('keydown', (e) => {
+                            let newIndex = index;
+                            if (e.key === 'ArrowDown') {
+                                e.preventDefault();
+                                newIndex = (index + 1) % buttons.length;
+                            } else if (e.key === 'ArrowUp') {
+                                e.preventDefault();
+                                newIndex = (index - 1 + buttons.length) % buttons.length;
+                            } else if (e.key === 'Home') {
+                                e.preventDefault();
+                                newIndex = 0;
+                            } else if (e.key === 'End') {
+                                e.preventDefault();
+                                newIndex = buttons.length - 1;
+                            }
+                            
+                            if (newIndex !== index) {
+                                buttons[newIndex].focus();
+                            }
+                        });
+                    });
+                });
+            })();
+            
+            /*--------------------------------------------------------------
+            Tabs (mit Tastaturnavigation)
+            --------------------------------------------------------------*/
+            (function setupTabs() {
+                document.querySelectorAll('.tabs').forEach(tabsContainer => {
+                    const tablist = tabsContainer.querySelector('.tab-list');
+                    const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+                    const panels = Array.from(tabsContainer.querySelectorAll('[role="tabpanel"]'));
+
+                    const switchTab = (oldTab, newTab) => {
+                        newTab.focus();
+                        newTab.setAttribute('aria-selected', 'true');
+                        oldTab.setAttribute('aria-selected', 'false');
+                        
+                        const oldPanel = document.getElementById(oldTab.getAttribute('aria-controls'));
+                        const newPanel = document.getElementById(newTab.getAttribute('aria-controls'));
+                        
+                        oldPanel.setAttribute('hidden', 'true');
+                        newPanel.removeAttribute('hidden');
+                    };
+
+                    tabs.forEach((tab, index) => {
+                        tab.addEventListener('click', () => {
+                            const currentTab = tablist.querySelector('[aria-selected="true"]');
+                            if (currentTab !== tab) {
+                                switchTab(currentTab, tab);
+                            }
+                        });
+                        
+                        tab.addEventListener('keydown', (e) => {
+                            let newIndex = index;
+                            if (e.key === 'ArrowRight') {
+                                e.preventDefault();
+                                newIndex = (index + 1) % tabs.length;
+                            } else if (e.key === 'ArrowLeft') {
+                                e.preventDefault();
+                                newIndex = (index - 1 + tabs.length) % tabs.length;
+                            }
+                            
+                            if (newIndex !== index) {
+                                switchTab(tab, tabs[newIndex]);
+                            }
+                        });
+                    });
+                });
+            })();
+
+            /*--------------------------------------------------------------
+            Beispiel-Prompt Filter
+            --------------------------------------------------------------*/
+            (function setupPromptFilter() {
+                const chipsContainer = document.getElementById('filter-chips');
+                const searchInput = document.getElementById('search-prompts');
+                const promptGrid = document.getElementById('prompt-grid');
+                const cards = Array.from(promptGrid.querySelectorAll('.prompt-card'));
+                
+                let activeCategory = 'all';
+                let searchTerm = '';
+
+                const filterCards = () => {
+                    cards.forEach(card => {
+                        const categoryMatch = activeCategory === 'all' || card.dataset.category === activeCategory;
+                        const searchMatch = card.textContent.toLowerCase().includes(searchTerm);
+                        
+                        if (categoryMatch && searchMatch) {
+                            card.style.display = 'flex';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                };
+                
+                if (chipsContainer) {
+                    chipsContainer.addEventListener('click', (e) => {
+                        if (e.target.tagName === 'BUTTON') {
+                            const chips = chipsContainer.querySelectorAll('.chip');
+                            chips.forEach(chip => chip.setAttribute('aria-pressed', 'false'));
+                            e.target.setAttribute('aria-pressed', 'true');
+                            
+                            activeCategory = e.target.dataset.filter;
+                            filterCards();
+                        }
+                    });
+                }
+                
+                if (searchInput) {
+                    searchInput.addEventListener('input', debounce(() => {
+                        searchTerm = searchInput.value.toLowerCase();
+                        filterCards();
+                    }, 200));
+                }
+                
+                // Initial filter call
+                filterCards();
+            })();
+
+            /*--------------------------------------------------------------
+            Interaktiver Prompt-Builder
+            --------------------------------------------------------------*/
+            (function setupPromptBuilder() {
+                const form = document.getElementById('prompt-builder-form');
+                const preview = document.getElementById('prompt-preview');
+                const copyBtn = document.getElementById('copy-prompt-btn');
+                
+                if (!form || !preview || !copyBtn) return;
+
+                const getFieldValue = (id) => {
+                    const el = document.getElementById(id);
+                    return el ? el.value.trim() : '';
+                }
+                
+                const isChecked = (id) => {
+                    const el = document.getElementById(id);
+                    return el ? el.checked : false;
+                }
+
+                const updatePreview = () => {
+                    const parts = [
+                        getFieldValue('pb-motiv'),
+                        getFieldValue('pb-umgebung'),
+                        getFieldValue('pb-stil'),
+                        getFieldValue('pb-perspektive'),
+                        getFieldValue('pb-licht'),
+                        getFieldValue('pb-farben'),
+                        getFieldValue('pb-komposition'),
+                        getFieldValue('pb-qualitaet'),
+                        getFieldValue('pb-format'),
+                    ];
+
+                    // Toggles
+                    if (isChecked('pb-toggle-minimal')) {
+                        parts.push('minimalistisch');
+                    }
+                    
+                    // Negativ-Prompt
+                    const negativ = getFieldValue('pb-negativ');
+                    const avoidText = isChecked('pb-toggle-text');
+                    let negativParts = [];
+                    if (negativ) negativParts.push(negativ);
+                    if (avoidText) negativParts.push('Text, Schrift, Buchstaben');
+                    
+                    if (negativParts.length > 0) {
+                        parts.push(`ohne ${negativParts.join(', ')}`);
+                    }
+
+                    const finalPrompt = parts
+                        .filter(p => p.length > 0) // Entferne leere Teile
+                        .join(', '); // Verbinde mit Komma
+
+                    if (finalPrompt) {
+                        preview.textContent = finalPrompt;
+                    } else {
+                        preview.textContent = "Ihr Prompt erscheint hier...";
+                    }
+                };
+
+                // Debounced Update bei Eingabe
+                form.addEventListener('input', debounce(updatePreview, 300));
+                
+                // Reset-Button
+                form.addEventListener('reset', () => {
+                    // Timeout, damit das Reset erst nach dem Formular-Event ausgeführt wird
+                    setTimeout(updatePreview, 0); 
+                });
+
+                // Copy-Button
+                copyBtn.addEventListener('click', async () => {
+                    const textToCopy = preview.textContent;
+                    if (textToCopy && textToCopy !== "Ihr Prompt erscheint hier...") {
+                        try {
+                            await navigator.clipboard.writeText(textToCopy);
+                            const originalText = copyBtn.textContent;
+                            copyBtn.textContent = "Kopiert!";
+                            copyBtn.disabled = true;
+                            setTimeout(() => {
+                                copyBtn.textContent = originalText;
+                                copyBtn.disabled = false;
+                            }, 2000);
+                        } catch (err) {
+                            console.error("Kopieren fehlgeschlagen: ", err);
+                        }
+                    }
+                });
+
+                // Initial aufrufen
+                updatePreview();
+            })();
+
+            /*--------------------------------------------------------------
+            Checkliste mit LocalStorage
+            --------------------------------------------------------------*/
+            (function setupChecklist() {
+                const checklist = document.getElementById('prompt-checklist');
+                if (!checklist) return;
+                
+                const checkboxes = checklist.querySelectorAll('input[type="checkbox"]');
+                const storageKey = 'promptChecklistState';
+
+                const saveState = () => {
+                    const state = {};
+                    checkboxes.forEach(box => {
+                        state[box.id] = box.checked;
+                    });
+                    localStorage.setItem(storageKey, JSON.stringify(state));
+                };
+
+                const loadState = () => {
+                    const state = JSON.parse(localStorage.getItem(storageKey));
+                    if (state) {
+                        checkboxes.forEach(box => {
+                            if (state[box.id] !== undefined) {
+                                box.checked = state[box.id];
+                            }
+                        });
+                    }
+                };
+                
+                checklist.addEventListener('change', saveState);
+                
+                loadState();
+            })();
+
+            /*--------------------------------------------------------------
+            Glossar-Modal (<dialog>)
+            --------------------------------------------------------------*/
+            (function setupGlossarModal() {
+                const modal = document.getElementById('glossar-modal');
+                const modalTitle = document.getElementById('modal-title');
+                const modalContent = document.getElementById('modal-content');
+                const closeBtn = document.getElementById('modal-close');
+                
+                if (!modal || !modalTitle || !modalContent || !closeBtn) return;
+
+                document.body.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('glossar-begriff')) {
+                        const title = e.target.dataset.modalTitle || e.target.textContent;
+                        const content = e.target.dataset.modalContent;
+                        
+                        modalTitle.textContent = title;
+                        modalContent.innerHTML = `<p>${content}</p>`;
+                        
+                        modal.showModal();
+                    }
+                });
+
+                closeBtn.addEventListener('click', () => modal.close());
+                
+                // Schließen bei Klick auf Backdrop
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.close();
+                    }
+                });
+            })();
+            
+        }); // Ende DOMContentLoaded
+    </script>
+
+</body>
+</html>
